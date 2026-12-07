@@ -1,55 +1,54 @@
-import SectionHead from './SectionHead';
 import { SERVICES, PROFILE } from './data';
+import Section from './Section';
+import { Rule } from '../features/thread';
 import { useAnalytics } from '../hooks/use-analytics';
 
 const Services = () => {
     const { trackEvent } = useAnalytics();
     return (
-        <section className="sec" id="services">
-            <SectionHead icon="🤝" title="Services" />
-            <p className="dim">
-                Available for contract and freelance work, remote or hybrid from Taguig. Below is what I take on.
-            </p>
-            <ul className="bare">
-                {SERVICES.map(s => (
-                    <li className="item" key={s.n}>
-                        <div className="item__top">
-                            <h3 className="item__title">{s.title}</h3>
-                            <span className="item__yr num">{s.n}</span>
-                        </div>
-                        <p className="item__desc">{s.desc}</p>
-                        <ul className="item__list">
-                            {s.includes.map(i => (
-                                <li key={i}>{i}</li>
-                            ))}
-                        </ul>
-                        <div className="chips">
-                            {s.stack.map(t => (
-                                <span className="chip" key={t}>
-                                    {t}
+        <Section id="services" title="Services">
+            <p className="lede">Available for contract and freelance work, remote or hybrid from Taguig.</p>
+            <ul className="rows">
+                {SERVICES.map((s, i) => (
+                    <li key={s.n}>
+                        <Rule />
+                        {/* Native disclosure: it opens from the keyboard and find-in-page reaches inside closed ones. */}
+                        <details className="svc" open={i === 0}>
+                            <summary>
+                                <span className="row--split">
+                                    <span className="mono num" aria-hidden="true">
+                                        {s.n}
+                                    </span>
+                                    <span className="row__title">{s.title}</span>
                                 </span>
-                            ))}
-                        </div>
+                            </summary>
+                            <div className="svc__body">
+                                <p className="row__desc">{s.desc}</p>
+                                <ul className="ticks">
+                                    {s.includes.map(item => (
+                                        <li key={item}>{item}</li>
+                                    ))}
+                                </ul>
+                                <p className="row__meta mono">{s.stack.join(' · ')}</p>
+                            </div>
+                        </details>
                     </li>
                 ))}
             </ul>
-            <div className="callout">
-                <span className="ico" aria-hidden="true">
-                    ✦
+            <p className="note">
+                <Rule />
+                Got something that fits?{' '}
+                <span className="dim">
+                    Tell me the scope and the deadline at{' '}
+                    <a
+                        className="link"
+                        href={`mailto:${PROFILE.email}`}
+                        onClick={() => trackEvent('Click Services Email', 'Services', 'inquiry')}>
+                        {PROFILE.email}
+                    </a>
                 </span>
-                <p>
-                    <strong>Got something that fits?</strong>{' '}
-                    <span className="dim">
-                        Tell me the scope and the deadline at{' '}
-                        <a
-                            href={`mailto:${PROFILE.email}`}
-                            onClick={() => trackEvent('Click Services Email', 'Services', 'inquiry')}>
-                            {PROFILE.email}
-                        </a>
-                    </span>
-                </p>
-            </div>
-        </section>
+            </p>
+        </Section>
     );
 };
 

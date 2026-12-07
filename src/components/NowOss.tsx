@@ -1,39 +1,35 @@
 import { NOW_ITEMS, REPOS } from './data';
-import SectionHead from './SectionHead';
+import ExtIcon from './ExtIcon';
+import Section from './Section';
+import { Rule } from '../features/thread';
 import { useAnalytics } from '../hooks/use-analytics';
-
-const NOW_ICON: Record<string, string> = {
-    building: '🔨',
-    learning: '📚',
-};
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const NowOss = () => {
     const { trackEvent } = useAnalytics();
     return (
         <>
-            <section className="sec" id="now">
-                <SectionHead icon="🌱" title="Now" />
-                {NOW_ITEMS.map((n, i) => (
-                    <div className="callout" key={i}>
-                        <span className="ico" aria-hidden="true">
-                            {NOW_ICON[n.k] ?? '•'}
-                        </span>
-                        <p>
-                            <strong>{cap(n.k)}</strong> {n.v}. <span className="dim">{n.note}</span>
-                        </p>
-                    </div>
-                ))}
-            </section>
+            <Section id="now" title="Now">
+                <ul className="rows rows--tight">
+                    {NOW_ITEMS.map(n => (
+                        <li className="row--split" key={n.v}>
+                            <Rule />
+                            <span className="mono">{n.k}</span>
+                            <p>
+                                {n.v}. <span className="dim">{n.note}</span>
+                            </p>
+                        </li>
+                    ))}
+                </ul>
+            </Section>
 
-            <section className="sec" id="oss">
-                <SectionHead icon="📦" title="Open Source" />
-                <ul className="bare">
+            <Section id="oss" title="Open Source">
+                <ul className="rows">
                     {REPOS.map(r => (
-                        <li className="item" key={r.name}>
-                            <div className="item__top">
-                                <h3 className="item__title">
+                        <li className="row--split" key={r.name}>
+                            <Rule />
+                            <span className="mono">{r.lang}</span>
+                            <div>
+                                <h3 className="row__title">
                                     {r.link ? (
                                         <a
                                             href={r.link}
@@ -42,6 +38,7 @@ const NowOss = () => {
                                             onClick={() => trackEvent(`Open Repo ${r.name}`, 'OSS', r.link)}>
                                             <span className="co">karlroxas21/</span>
                                             {r.name}
+                                            <ExtIcon />
                                         </a>
                                     ) : (
                                         <>
@@ -50,13 +47,12 @@ const NowOss = () => {
                                         </>
                                     )}
                                 </h3>
-                                <span className="item__yr">{r.lang}</span>
+                                <p className="row__desc">{r.desc}</p>
                             </div>
-                            <p className="item__desc">{r.desc}</p>
                         </li>
                     ))}
                 </ul>
-            </section>
+            </Section>
         </>
     );
 };

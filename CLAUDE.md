@@ -30,13 +30,23 @@ All site content lives in a single file: `src/components/data.tsx` — exports `
 
 ```
 /                   → App.tsx (portfolio home, all sections)
-/blogs/:title       → Blog.tsx (markdown post, fetched from public/files/articles/)
+/blogs/:title       → Blog.tsx (markdown post, fetched from public/files/articles/; a lazy chunk)
 *                   → NotFound.tsx
 ```
 
 ### Theme
 
-`src/providers/ThemeProvider.tsx` + `src/providers/theme-context.ts` — Context API, localStorage persistence, respects `prefers-color-scheme`. Sets `data-theme` on `<html>` + `dark` class. Use `useTheme()` hook.
+`src/providers/ThemeProvider.tsx` + `src/providers/theme-context.ts` — Context API. Follows `prefers-color-scheme`, live, until the visitor uses the toggle; only that pick goes to localStorage. Sets `data-theme` on `<html>` + `dark` class. The inline script in `index.html` applies the same rule before first paint, so change the two together. The product pages have colours of their own and ignore the theme. Use `useTheme()` hook.
+
+### Site design: the thread
+
+The personal site (home, blog post, 404) is paper, ink and one red thread. Each of its pages is wrapped in `.site`, which scopes its type and focus ring so the product pages stay untouched, and opens with `Chrome`, the top bar. Its styles are the first part of `src/index.css`; the RainyDays block at the end of that file is separate. Type is Mona Sans with IBM Plex Mono labels, loaded in `index.html` (Inter there is for the product pages).
+
+`src/features/thread/` is the motif. `Knot` is a 2D canvas tangle that fills its positioned parent and combs out into the page's 12 lanes (6 on a phone) by the time it reaches that parent's `[data-thread-end]` element, where the red thread comes out. `lost`, the 404, never untangles. It redraws only during its intro, while the page scrolls past it, or while a mouse stirs it. `Rule` is a hairline along the top of its positioned parent that rings when a mouse crosses it. The feature's CSS must stay inside `@layer components`: unlayered, it would beat the page styles.
+
+From the knot the thread runs down the left margin in CSS. `Section` (`src/components/Section.tsx`) is one stop on it and every home section goes through it; their numbers come from a CSS counter. A scroll timeline named `--section` turns the thread red as far as the reading line, 55% down the screen, and `Chrome` marks the current section with an IntersectionObserver on that same line, so change the two together. `NAV` in `Chrome.tsx` must match the section `id`s. With reduced motion, or without scroll timelines, the whole thread is red and the knot is still.
+
+The earlier three.js cube cover is parked in `archive/cover/`. It is not built, and needs `three` installed again to come back.
 
 ### AI Chatbot
 
@@ -101,12 +111,13 @@ Never import from a feature's internal file from outside its directory. If somet
 
 ### Current Feature Mapping
 
-| Feature     | Location                  | Status   |
-| ----------- | ------------------------- | -------- |
-| `rainydays` | `src/features/rainydays/` | Migrated |
-| `postwall`  | `src/features/postwall/`  | Migrated |
+| Feature     | Location                  | Status     |
+| ----------- | ------------------------- | ---------- |
+| `rainydays` | `src/features/rainydays/` | Migrated   |
+| `postwall`  | `src/features/postwall/`  | Migrated   |
+| `thread`    | `src/features/thread/`    | Built here |
 
-Both features live under `src/features/` with a barrel `index.ts`; their pages only compose barrel exports. The `mmg` feature was deleted (components, pages, routes and `public/images/mmg`); recover it from git history if needed.
+All of them live under `src/features/` with a barrel `index.ts`; their pages only compose barrel exports. The `mmg` feature was deleted (components, pages, routes and `public/images/mmg`); recover it from git history if needed.
 
 Do not create new code in `src/components/<feature>/` — shared UI only.
 

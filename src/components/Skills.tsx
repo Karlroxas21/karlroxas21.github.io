@@ -1,27 +1,20 @@
-import SectionHead from './SectionHead';
 import { SKILLS } from './data';
+import Section from './Section';
+import { Rule } from '../features/thread';
 
 const Skills = () => {
     return (
-        <section className="sec" id="skills">
-            <SectionHead icon="🧰" title="Skills" />
-            <div className="kv">
+        <Section id="skills" title="Skills">
+            <ul className="rows rows--tight">
                 {SKILLS.map(g => (
-                    <div key={g.label} className="contents">
-                        <div className="k">{g.label}</div>
-                        <div className="v">
-                            <div className="chips chips--flush">
-                                {g.items.map(i => (
-                                    <span className="chip" key={i}>
-                                        {i}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+                    <li className="row--split" key={g.label}>
+                        <Rule />
+                        <span className="mono">{g.label}</span>
+                        <p>{g.items.join(', ')}</p>
+                    </li>
                 ))}
-            </div>
-        </section>
+            </ul>
+        </Section>
     );
 };
 

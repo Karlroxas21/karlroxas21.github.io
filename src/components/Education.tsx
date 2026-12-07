@@ -1,28 +1,31 @@
-import SectionHead from './SectionHead';
 import { EDUCATION } from './data';
+import Section from './Section';
+import { Rule } from '../features/thread';
 
 const Education = () => {
     return (
-        <section className="sec" id="education">
-            <SectionHead icon="🎓" title="Education" />
-            <ul className="bare">
+        <Section id="education" title="Education">
+            <ul className="rows">
                 {EDUCATION.map(e => (
-                    <li className="item" key={e.institution}>
-                        <div className="item__top">
-                            <h3 className="item__title">
+                    <li className="row--split" key={e.institution}>
+                        <Rule />
+                        <span className="mono num">
+                            {e.years} · {e.loc}
+                        </span>
+                        <div>
+                            <h3 className="row__title">
                                 {e.institution} <span className="co">— {e.area}</span>
                             </h3>
-                            <span className="item__yr num">{e.years}</span>
+                            {e.highlights.map(h => (
+                                <p className="row__desc" key={h}>
+                                    {h}
+                                </p>
+                            ))}
                         </div>
-                        {e.highlights.map(h => (
-                            <p className="item__desc" key={h}>
-                                {h}
-                            </p>
-                        ))}
                     </li>
                 ))}
             </ul>
-        </section>
+        </Section>
     );
 };
 
