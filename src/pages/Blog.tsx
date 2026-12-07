@@ -30,38 +30,32 @@ const Blog = () => {
     if (!title) return null;
 
     return (
-        <>
+        <div className="site">
             <Chrome theme={theme} onToggleTheme={toggleTheme} />
-            <main style={{ background: 'var(--color-bg)', color: 'var(--color-fg)', minHeight: '100vh' }}>
-                <section className="blog-section">
-                    <div className="shell">
-                        <Link
-                            to="/#writing"
-                            className="blog-back label label--ink"
-                            onClick={() => trackEvent('Back from Blog', 'Blog', title ?? '')}>
-                            ← Writing
-                        </Link>
+            <main className="wrap">
+                <section className="sec blog-section">
+                    <i className="node" aria-hidden="true" />
+                    <Link
+                        to="/#writing"
+                        className="blog-back mono"
+                        onClick={() => trackEvent('Back from Blog', 'Blog', title ?? '')}>
+                        ← Writing
+                    </Link>
 
-                        {content === null ? (
-                            <p className="label">Loading…</p>
-                        ) : content === '' ? (
-                            <div className="blog-not-found">
-                                <p className="label">Post not found</p>
-                                <Link to="/#writing" className="blog-back label label--ink">
-                                    ← Back to writing
-                                </Link>
-                            </div>
-                        ) : (
-                            <article className="blog-article">
-                                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
-                                    {content}
-                                </ReactMarkdown>
-                            </article>
-                        )}
-                    </div>
+                    {content === null ? (
+                        <p className="mono">Loading…</p>
+                    ) : content === '' ? (
+                        <p className="display">This post is not here.</p>
+                    ) : (
+                        <article className="blog-article">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
+                                {content}
+                            </ReactMarkdown>
+                        </article>
+                    )}
                 </section>
             </main>
-        </>
+        </div>
     );
 };
 

@@ -1,6 +1,7 @@
-import { Link } from 'react-router';
-import SectionHead from './SectionHead';
 import { LINKS, PROFILE } from './data';
+import ExtIcon from './ExtIcon';
+import Section from './Section';
+import { Rule } from '../features/thread';
 import { useAnalytics } from '../hooks/use-analytics';
 
 const LABELS: Record<string, string> = {
@@ -9,32 +10,27 @@ const LABELS: Record<string, string> = {
     linkedin: 'LinkedIn',
     resume: 'Résumé',
 };
-const ORDER = ['email', 'github', 'linkedin', 'resume'];
 
 const Contact = () => {
     const { trackEvent } = useAnalytics();
-    const rows = ORDER.map(k => LINKS.find(l => l.k === k)).filter((l): l is (typeof LINKS)[number] => !!l);
+    const rows = Object.keys(LABELS).flatMap(k => LINKS.filter(l => l.k === k));
 
     return (
-        <section className="sec" id="contact">
-            <SectionHead icon="✉️" title="Contact" />
-            <p className="lede" style={{ marginBottom: 18 }}>
-                Say{' '}
+        <Section id="contact" title="Contact" end>
+            <p className="display">
+                Got something <span className="messy">messy</span>?{' '}
                 <a href={`mailto:${PROFILE.email}`} onClick={() => trackEvent('Click Email', 'Contact', 'hello')}>
-                    hello
+                    Say hello
                 </a>
                 .
             </p>
-            <div className="kv">
+            <ul className="rows rows--tight">
                 {rows.map(l => (
-                    <div className="contents" key={l.k}>
-                        <div className="k">{LABELS[l.k] ?? l.k}</div>
-                        <div className="v">
-                            {l.href.startsWith('#') ? (
-                                <Link to={l.href} onClick={() => trackEvent(`Click ${l.k}`, 'Contact Links', l.href)}>
-                                    {l.v}
-                                </Link>
-                            ) : l.k === 'resume' ? (
+                    <li className="row--split" key={l.k}>
+                        <Rule />
+                        <span className="mono">{LABELS[l.k]}</span>
+                        <p>
+                            {l.k === 'resume' ? (
                                 <a
                                     href={l.href}
                                     download
@@ -48,13 +44,14 @@ const Contact = () => {
                                     rel="noopener noreferrer"
                                     onClick={() => trackEvent(`Click ${l.k}`, 'Contact Links', l.href)}>
                                     {l.v}
+                                    {l.k !== 'email' && <ExtIcon />}
                                 </a>
                             )}
-                        </div>
-                    </div>
+                        </p>
+                    </li>
                 ))}
-            </div>
-        </section>
+            </ul>
+        </Section>
     );
 };
 

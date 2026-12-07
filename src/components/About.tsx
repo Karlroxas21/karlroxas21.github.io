@@ -1,25 +1,24 @@
 import { ABOUT } from './data';
-import SectionHead from './SectionHead';
+import Section from './Section';
 
 const About = () => {
     return (
-        <section className="sec" id="about">
-            <SectionHead icon="📇" title="About" />
-            <p>{ABOUT.lede}</p>
+        <Section id="about" title="About">
+            <p className="lede">{ABOUT.lede}</p>
             {ABOUT.cols.map((c, i) => (
-                <p key={i} className={i > 0 ? 'dim' : undefined}>
+                <p key={i} className={`prose${i > 0 ? ' dim' : ''}`}>
                     {c}
                 </p>
             ))}
-            <div className="kv" style={{ marginTop: 18 }}>
+            <dl className="kv">
                 {ABOUT.stats.map(s => (
-                    <div key={s.k} className="contents">
-                        <div className="k">{s.k}</div>
-                        <div className="v">{s.v}</div>
+                    <div key={s.k}>
+                        <dt className="mono">{s.k}</dt>
+                        <dd>{s.v}</dd>
                     </div>
                 ))}
-            </div>
-        </section>
+            </dl>
+        </Section>
     );
 };
 

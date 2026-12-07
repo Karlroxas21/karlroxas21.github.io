@@ -21,13 +21,15 @@ const ChatBot = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
 
-    // Focus management
+    // Focus goes to the input when the panel opens, and back to the button when it closes.
     useEffect(() => {
-        if (isOpen) {
-            setTimeout(() => inputRef.current?.focus(), 50);
-        } else {
-            buttonRef.current?.focus();
-        }
+        if (!isOpen) return;
+        const button = buttonRef.current;
+        const timer = setTimeout(() => inputRef.current?.focus(), 50);
+        return () => {
+            clearTimeout(timer);
+            button?.focus();
+        };
     }, [isOpen]);
 
     const handleSend = async (overrideText?: string) => {
@@ -56,44 +58,24 @@ const ChatBot = () => {
             {/* Floating chat button */}
             <button
                 ref={buttonRef}
-                className={`fixed bottom-15 right-6 z-50 w-14 h-14 rounded-full items-center justify-center transition-opacity hover:opacity-90 ${isOpen ? 'hidden sm:flex' : 'flex'}`}
-                style={{ background: 'var(--color-fg)', color: 'var(--color-bg)' }}
+                className={`chat-fab mono ${isOpen ? 'hidden sm:flex' : 'flex'}`}
                 onClick={() => setIsOpen(o => !o)}
-                aria-label={isOpen ? 'Close chat' : 'Open chat'}>
-                {isOpen ? (
-                    // × close icon
-                    <svg
-                        width={24}
-                        height={24}
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        aria-hidden="true">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                ) : (
-                    // Chat bubble icon
-                    <svg width={24} height={24} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 2C6.477 2 2 6.039 2 11c0 2.638 1.17 5.014 3.063 6.729L4 22l4.5-2.25A10.8 10.8 0 0 0 12 20c5.523 0 10-4.039 10-9s-4.477-9-10-9z" />
-                    </svg>
-                )}
+                aria-expanded={isOpen}>
+                {isOpen ? 'Close' : 'Ask Karl'}
             </button>
 
             {/* Chat panel — always in DOM, visibility via opacity + transform + pointer-events */}
             <div
                 role="dialog"
                 aria-label="Chat with Karl's AI assistant"
-                aria-modal="true"
+                inert={!isOpen}
                 className="fixed z-40 flex flex-col
-                    bottom-10 right-0 left-0 
-                    h-[85dvh] rounded-t-lg
-                    sm:bottom-14 sm:right-24 sm:left-auto sm:w-[380px] sm:h-[560px] sm:rounded-lg"
+                    bottom-0 right-0 left-0 h-[85dvh]
+                    sm:bottom-20 sm:right-6 sm:left-auto sm:w-[380px] sm:h-[560px] sm:max-h-[calc(100dvh-7rem)]"
                 style={{
                     background: 'var(--color-bg)',
-                    border: '1px solid var(--color-hairline)',
+                    border: '1px solid var(--color-rule)',
+                    borderRadius: 2,
                     boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
                     transform: isOpen ? 'translateY(0)' : 'translateY(16px)',
                     opacity: isOpen ? 1 : 0,
@@ -103,16 +85,8 @@ const ChatBot = () => {
                 {/* Panel header */}
                 <div
                     className="flex items-center justify-between px-4 h-12 shrink-0"
-                    style={{ borderBottom: '1px solid var(--color-hairline)' }}>
-                    <span
-                        style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: 16,
-                            fontStyle: 'italic',
-                            color: 'var(--color-fg)',
-                        }}>
-                        Ask Karl
-                    </span>
+                    style={{ borderBottom: '1px solid var(--color-rule)' }}>
+                    <span className="mono">Ask Karl</span>
                     <button
                         onClick={() => setIsOpen(false)}
                         aria-label="Close chat panel"
@@ -125,7 +99,7 @@ const ChatBot = () => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            borderRadius: 4,
+                            borderRadius: 2,
                             background: 'transparent',
                             border: 'none',
                             cursor: 'pointer',
@@ -154,17 +128,13 @@ const ChatBot = () => {
                             {CHIPS.map(chip => (
                                 <button
                                     key={chip}
+                                    className="mono"
                                     onClick={() => handleChipClick(chip)}
                                     style={{
-                                        fontFamily: 'var(--font-mono)',
-                                        fontSize: 11,
-                                        letterSpacing: '0.10em',
-                                        padding: '8px 16px',
-                                        borderRadius: 999,
-                                        border: '1px solid var(--color-hairline)',
-                                        background: 'var(--color-bg)',
+                                        padding: '8px 12px',
+                                        borderRadius: 2,
+                                        border: '1px solid var(--color-rule)',
                                         color: 'var(--color-fg)',
-                                        cursor: 'pointer',
                                     }}>
                                     {chip}
                                 </button>
@@ -182,10 +152,10 @@ const ChatBot = () => {
                                     alignSelf: 'flex-start',
                                     maxWidth: '85%',
                                     background: 'var(--color-bg)',
-                                    border: '1px solid var(--color-hairline)',
-                                    borderRadius: '8px 8px 8px 2px',
+                                    border: '1px solid var(--color-rule)',
+                                    borderRadius: 2,
                                     padding: '8px 16px',
-                                    fontFamily: 'var(--font-body)',
+                                    fontFamily: 'var(--font-sans)',
                                     fontSize: 15,
                                     lineHeight: 1.5,
                                     color: 'var(--color-fg)',
@@ -202,9 +172,9 @@ const ChatBot = () => {
                                     alignSelf: 'flex-end',
                                     maxWidth: '85%',
                                     background: 'var(--color-fg)',
-                                    borderRadius: '8px 8px 2px 8px',
+                                    borderRadius: 2,
                                     padding: '8px 16px',
-                                    fontFamily: 'var(--font-body)',
+                                    fontFamily: 'var(--font-sans)',
                                     fontSize: 15,
                                     lineHeight: 1.5,
                                     color: 'var(--color-bg)',
@@ -219,8 +189,8 @@ const ChatBot = () => {
                         <div
                             style={{
                                 alignSelf: 'flex-start',
-                                border: '1px solid var(--color-hairline)',
-                                borderRadius: '8px 8px 8px 2px',
+                                border: '1px solid var(--color-rule)',
+                                borderRadius: 2,
                                 padding: '8px 16px',
                                 display: 'flex',
                                 gap: 4,
@@ -250,7 +220,7 @@ const ChatBot = () => {
                 <div
                     className="shrink-0 flex items-center gap-2 px-4"
                     style={{
-                        borderTop: '1px solid var(--color-hairline)',
+                        borderTop: '1px solid var(--color-rule)',
                         opacity: isLoading ? 0.6 : 1,
                         height: 'calc(3.5rem + env(safe-area-inset-bottom, 0px))',
                         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
@@ -267,20 +237,20 @@ const ChatBot = () => {
                         placeholder="Ask me anything about Karl…"
                         aria-label="Type your question"
                         className="flex-1 bg-transparent outline-none text-[15px]"
-                        style={{ fontFamily: 'var(--font-body)', color: 'var(--color-fg)' }}
+                        style={{ fontFamily: 'var(--font-sans)', color: 'var(--color-fg)' }}
                     />
                     <button
                         onClick={() => handleSend()}
                         disabled={!value.trim() || isLoading}
                         aria-label="Send message"
                         style={{
-                            background: value.trim() && !isLoading ? 'var(--color-fg)' : 'var(--color-hairline)',
+                            background: value.trim() && !isLoading ? 'var(--color-fg)' : 'var(--color-rule)',
                             color: 'var(--color-bg)',
                             opacity: !value.trim() || isLoading ? 0.5 : 1,
                             cursor: !value.trim() || isLoading ? 'not-allowed' : 'pointer',
                             width: 36,
                             height: 36,
-                            borderRadius: '50%',
+                            borderRadius: 2,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',

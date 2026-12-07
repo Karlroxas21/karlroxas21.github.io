@@ -1,0 +1,216 @@
+/* ============================================================
+   Cover — the live page cover above the home page header.
+   The nav grid is the layout: the 3D scene reads each link's box
+   and puts that service's cube inside it.
+   ============================================================ */
+
+.cover {
+    position: relative;
+    height: 344px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+/* The cover sits where a Notion cover would, so the header gives up its own top gap. */
+.cover + .page .pagehead {
+    padding-top: 6px;
+}
+
+.cover__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.cover--live .cover__canvas {
+    opacity: 1;
+}
+
+.cover__nav {
+    position: absolute;
+    inset: 0 0 38px;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 140px));
+    place-content: center;
+    padding-inline: 12px;
+}
+
+/* As a monolith it is dragged by its layers: a sideways swipe is a twist, an up-down one still scrolls. */
+.cover__nav--whole {
+    touch-action: pan-y;
+}
+
+/* Each link is the whole cell: its cube floats in the space above the label. */
+.cover__link {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 166px;
+    border-radius: 6px;
+    color: var(--color-fg-2);
+    /* Hidden links leave the tab order too, until their service has landed. */
+    visibility: hidden;
+    opacity: 0;
+    transition:
+        opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+        visibility 0s 0.2s,
+        color 0.12s ease;
+}
+
+.cover__link.is-on {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+.cover__link:focus-visible {
+    color: var(--color-fg);
+    outline: 2px solid var(--color-fg);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cover__link:hover,
+    .cover__toggle:hover:enabled {
+        color: var(--color-fg);
+    }
+}
+
+.cover__bar {
+    position: absolute;
+    inset: auto 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: var(--page);
+    margin-inline: auto;
+    padding-inline: var(--pad-x);
+    color: var(--color-fg-3);
+}
+
+.cover__note {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cover__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+.cover__toggle {
+    padding: 2px 9px;
+    border-radius: 4px;
+    background: var(--chip-bg);
+    color: var(--color-fg-2);
+    transition:
+        color 0.12s ease,
+        opacity 0.12s ease;
+}
+
+.cover__toggle:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* No WebGL: the cover collapses into the plain row of links it always was underneath. */
+.cover--flat {
+    height: auto;
+}
+
+.cover--flat .cover__canvas {
+    display: none;
+}
+
+.cover--flat .cover__nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    place-content: start;
+    gap: 4px 18px;
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: 28px var(--pad-x) 8px;
+}
+
+.cover--flat .cover__link {
+    height: auto;
+}
+
+/* Phones: two rows of four. */
+@media (max-width: 639px) {
+    .cover {
+        height: 310px;
+    }
+
+    .cover__nav {
+        grid-template-columns: repeat(4, minmax(0, 96px));
+    }
+
+    .cover__link {
+        height: 116px;
+    }
+}
+
+/* ============================================================
+   Legacy — while a visitor's monolith is tangled, the page below
+   is its own "before" picture: the web's 1998 defaults.
+   Everything still works, which is the point.
+   ============================================================ */
+
+html[data-legacy] {
+    --font: 'Times New Roman', Times, serif;
+    --font-sans: 'Times New Roman', Times, serif;
+    --font-mono: 'Courier New', Courier, monospace;
+    --color-bg: #c0c0c0;
+    --color-fg: #000000;
+    --color-fg-2: #202020;
+    --color-fg-3: #404040;
+    --color-fg-4: #606060;
+    --color-rule: #808080;
+    --color-hairline: #808080;
+    --color-hover: transparent;
+    --callout-bg: #c0c0c0;
+    --callout-border: #808080;
+    --chip-bg: #c0c0c0;
+    --legacy-link: #0000ee;
+}
+
+html[data-theme='dark'][data-legacy] {
+    --color-bg: #000000;
+    --color-fg: #c0c0c0;
+    --color-fg-2: #a8a8a8;
+    --color-fg-3: #909090;
+    --color-fg-4: #707070;
+    --callout-bg: #000080;
+    --chip-bg: #000080;
+    --legacy-link: #ffff00;
+}
+
+html[data-legacy] .page main a {
+    border-bottom: 0;
+    color: var(--legacy-link);
+    text-decoration: underline;
+}
+
+html[data-legacy] .sec {
+    border-top: 2px groove #ffffff;
+}
+
+html[data-legacy] :is(.callout, .chip, .cover__toggle) {
+    border: 2px outset #ffffff;
+    border-radius: 0;
+}
+
+html[data-legacy] .footend::after {
+    flex-basis: 100%;
+    content: 'Best viewed with Netscape Navigator 4.0 at 800 × 600.';
+}

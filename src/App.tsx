@@ -33,12 +33,11 @@ const App = () => {
     }, [fullPath, trackPageview]);
 
     return (
-        <>
-            <ChatBot />
+        <div className="site">
             <Chrome theme={theme} onToggleTheme={toggleTheme} />
-            <div className="page">
-                <main>
-                    <Hero />
+            <main>
+                <Hero />
+                <div className="wrap">
                     <About />
                     <Work />
                     <Services />
@@ -50,10 +49,12 @@ const App = () => {
                     <Certifications />
                     <NowOss />
                     <Contact />
-                    <FootEnd />
-                </main>
-            </div>
-        </>
+                </div>
+            </main>
+            <FootEnd />
+            {/* Last, so the keyboard reaches the page before the floating button. */}
+            <ChatBot />
+        </div>
     );
 };
 

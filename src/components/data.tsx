@@ -19,13 +19,12 @@ export const PROFILE: Profile = {
     role: 'Full Stack Software Engineer',
     location: 'Taguig, PH',
     timezone: 'UTC+08:00',
+    tz: 'Asia/Manila',
     status: 'Open to mid level roles, anytime',
     initials: 'KMR',
     tagline: (
         <>
-            I build <em>calm, durable</em> systems
-            <br />
-            for the messy parts of the web.
+            I build <em>calm, durable</em> systems for the <span className="messy">messy</span> parts of the web.
         </>
     ),
     sub: 'Software engineer, two years in. Modernizing legacy systems and sustaining mission critical enterprise applications. .NET, Expressjs, and Azure, AWS, Supabase on the backend, React on the front.',
@@ -68,6 +67,7 @@ export const PROJECTS: Project[] = [
         tags: ['Desktop', 'Cross platform', 'TypeScript', 'WYSIWYG'],
         year: "'26",
         link: '/postwall',
+        figure: { kind: 'notes', src: ['/postwall/note-pinned.webp', '/postwall/note-groceries.webp'] },
     },
     {
         n: '02',
@@ -76,6 +76,7 @@ export const PROJECTS: Project[] = [
         tags: ['Cross platform', 'React Native', 'TypeScript', 'Cryptography'],
         year: "'25",
         link: '/rainydays',
+        figure: { kind: 'phones', src: ['/rainydays/thumb-dashboard.webp', '/rainydays/thumb-groups.webp'] },
     },
     {
         n: '03',

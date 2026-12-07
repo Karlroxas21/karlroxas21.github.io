@@ -1,0 +1,42 @@
+/* ============================================================
+   Thread — the site's one motif. A tangle that combs out into
+   the page's column lines, and hairlines that ring when crossed.
+   ============================================================ */
+
+@layer components {
+    .knot {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        color: color-mix(in srgb, var(--color-fg) 60%, var(--color-bg)); /* its strands; the script reads it */
+    }
+
+    /* At rest a rule is a plain 1px line; the path is only drawn while it rings. */
+    .rule {
+        position: absolute;
+        inset: 0 0 auto;
+        display: block;
+        width: 100%;
+        max-width: none;
+        height: 1px;
+        overflow: visible;
+        background: var(--color-rule);
+        pointer-events: none;
+    }
+
+    .rule path {
+        fill: none;
+        stroke: var(--color-rule);
+        stroke-width: 1;
+    }
+
+    .rule[data-ringing] {
+        background: none;
+    }
+
+    .rule:not([data-ringing]) path {
+        display: none;
+    }
+}

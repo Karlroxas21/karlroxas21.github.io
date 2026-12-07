@@ -8,60 +8,56 @@ body {
 }
 
 /* ============================================================
-   Personal site — Notion-minimal · clean · switchable sans/serif/mono
+   Personal site — paper, ink and one red thread.
+   A tangle at the top combs out into a 12 lane grid; the thread
+   runs down the left margin through every section to the contact.
    ============================================================ */
 
 @theme {
     --font-sans:
-        ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
-    --font-serif: Lyon, Georgia, 'Times New Roman', Times, serif;
+        'Mona Sans', 'Mona Sans Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial,
+        sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-    /* aliases kept for blog + chatbot + legacy consumers */
-    --font-display: var(--font-sans);
-    --font-body: var(--font);
-    --font-label: var(--font-sans);
-
-    --color-bg: #ffffff;
-    --color-fg: #37352f;
-    --color-fg-2: #787774;
-    --color-fg-3: #9b9a97;
-    --color-fg-4: #b8b7b4;
-    --color-rule: rgba(55, 53, 47, 0.09);
-    --color-hairline: rgba(55, 53, 47, 0.09);
-
-    --container-shell: 760px;
+    --color-bg: #f6f4ee;
+    --color-fg: #15130f;
+    --color-fg-2: #5d5850;
+    --color-fg-3: #8a847a;
+    --color-rule: rgb(21 19 15 / 0.16);
+    --color-thread: #e8380d;
 }
 
 :root {
-    --font: var(--font-sans);
-
-    /* notion surfaces */
-    --color-hover: rgba(55, 53, 47, 0.05);
-    --callout-bg: #f7f6f3;
-    --callout-border: rgba(55, 53, 47, 0.08);
-    --chip-bg: rgba(55, 53, 47, 0.06);
-    --link-underline: rgba(55, 53, 47, 0.25);
-
-    --page: 720px;
-    --pad-x: clamp(22px, 5vw, 40px);
+    --bar: 3.5rem; /* top bar */
+    --pad: clamp(1.25rem, 5vw, 4.5rem); /* page margin: the thread runs down its inner edge */
+    --gut: clamp(1.125rem, 2.6vw, 2.5rem); /* thread to text */
+    --sec-pad: clamp(3.5rem, 9vh, 6.5rem);
+    --node-y: 0.6rem; /* middle of a label's first line, where its node sits on the thread */
+    --lane: calc(100cqw / 12); /* a twelfth of the page box: the layout snaps to lanes */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Dark theme overrides */
 [data-theme='dark'] {
-    --color-bg: #191919;
-    --color-fg: #d4d4d4;
-    --color-fg-2: #9b9b9b;
-    --color-fg-3: #6f6f6f;
-    --color-fg-4: #565656;
-    --color-rule: rgba(255, 255, 255, 0.11);
-    --color-hairline: rgba(255, 255, 255, 0.11);
+    --color-bg: #100f0d;
+    --color-fg: #ece8e1;
+    --color-fg-2: #a39d93;
+    --color-fg-3: #6f6a62;
+    --color-rule: rgb(236 232 225 / 0.17);
+    --color-thread: #ff5630;
+}
 
-    --color-hover: rgba(255, 255, 255, 0.055);
-    --callout-bg: #202020;
-    --callout-border: rgba(255, 255, 255, 0.08);
-    --chip-bg: rgba(255, 255, 255, 0.08);
-    --link-underline: rgba(255, 255, 255, 0.28);
+/* Native scrollbars and controls follow the theme, except on the product pages, which have colours of their own. */
+html[data-theme='dark']:not(:has(.pw-page, .rd-page)) {
+    color-scheme: dark;
+}
+
+/* Arial stretched to Mona Sans's width (measured: 3 to 5% wider, depending on weight), so text keeps its
+   line breaks when the web font lands. */
+@font-face {
+    font-family: 'Mona Sans Fallback';
+    src: local('Arial');
+    size-adjust: 104%;
 }
 
 /* ============================================================
@@ -75,7 +71,7 @@ body {
     body {
         background: var(--color-bg);
         color: var(--color-fg);
-        font-family: var(--font);
+        font-family: var(--font-sans);
         font-size: 16px;
         line-height: 1.7;
         -webkit-font-smoothing: antialiased;
@@ -113,31 +109,76 @@ body {
    Components
    ============================================================ */
 @layer components {
-    /* -------- Layout primitives -------- */
-    .page {
-        max-width: var(--page);
-        margin: 0 auto;
-        padding-inline: var(--pad-x);
+    /* -------- Page -------- */
+    .site {
+        font-size: 1.0625rem;
+        line-height: 1.6;
     }
 
-    .shell {
-        @apply w-full mx-auto;
-        max-width: var(--container-shell);
-        padding-inline: var(--pad-x);
+    .site :focus-visible {
+        outline: 2px solid var(--color-thread);
+        outline-offset: 3px;
+        border-radius: 2px;
     }
 
-    .label {
-        font-family: var(--font-sans);
-        @apply text-[13px] font-semibold tracking-[0.06em] uppercase;
+    /* The page box. Its left edge is the thread, and `--lane` is measured against it. */
+    .wrap {
+        position: relative;
+        max-width: 90rem;
+        margin-inline: auto;
+        padding-inline: var(--pad);
+        container-type: inline-size;
+        counter-reset: sec;
+    }
+
+    .mono {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        line-height: 1.6;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
         color: var(--color-fg-2);
-    }
-
-    .label--ink {
-        color: var(--color-fg);
     }
 
     .num {
         font-variant-numeric: tabular-nums;
+    }
+
+    .dim {
+        color: var(--color-fg-2);
+    }
+
+    /* Links in running text: a hairline underline that turns into the thread. */
+    :where(.site main :is(p, dd, li, h3)) > a,
+    .link {
+        text-decoration: underline;
+        text-decoration-color: var(--color-fg-3);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+        transition: text-decoration-color 150ms ease;
+    }
+
+    :where(.site main :is(p, dd, li, h3)) > a:hover,
+    .link:hover {
+        text-decoration-color: var(--color-thread);
+    }
+
+    .ext {
+        display: inline-block;
+        width: 0.72em;
+        height: 0.72em;
+        margin-left: 0.3em;
+        vertical-align: 0.02em;
+        flex-shrink: 0;
+        color: var(--color-fg-3);
+        transition:
+            color 150ms ease,
+            translate 200ms var(--ease-out);
+    }
+
+    a:hover .ext,
+    a:focus-visible .ext {
+        color: var(--color-thread);
     }
 
     /* -------- Top bar -------- */
@@ -145,419 +186,795 @@ body {
         position: sticky;
         top: 0;
         z-index: 50;
-        background: color-mix(in oklab, var(--color-bg) 86%, transparent);
-        backdrop-filter: blur(8px);
-        border-bottom: 1px solid var(--color-hairline);
+        border-bottom: 1px solid transparent;
+        background: color-mix(in oklab, var(--color-bg) 72%, transparent);
+        backdrop-filter: blur(14px);
     }
 
-    .topbar__inner {
-        @apply flex items-center justify-between gap-4;
-        max-width: var(--page);
-        margin: 0 auto;
-        padding: 9px var(--pad-x);
+    @media (prefers-reduced-transparency: reduce) {
+        .topbar {
+            background: var(--color-bg);
+            backdrop-filter: none;
+        }
+    }
+
+    .topbar__in {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-height: var(--bar);
+    }
+
+    /* The keyboard's first stop, out of sight until it lands there. */
+    .skip {
+        position: absolute;
+        top: 0.625rem;
+        left: var(--pad);
+        z-index: 1;
+        padding: 0.5rem 0.875rem;
+        background: var(--color-fg);
+        color: var(--color-bg);
+    }
+
+    .skip:not(:focus) {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Where it sends the keyboard: the whole page needs no ring. */
+    .site main:focus {
+        outline: none;
     }
 
     .brand {
-        @apply inline-flex items-center gap-2 text-[14px] font-semibold;
-        font-family: var(--font-sans);
-        letter-spacing: -0.01em;
-    }
-
-    .brand__dot {
-        @apply inline-block w-[7px] h-[7px] rounded-full;
-        background: var(--color-fg);
-    }
-
-    /* -------- Page header -------- */
-    .pagehead {
-        padding-top: clamp(48px, 8vh, 76px);
-    }
-
-    .pageicon {
-        @apply mb-3;
-        font-size: 58px;
-        line-height: 1;
-    }
-
-    .name {
-        @apply m-0;
-        font-family: var(--font);
-        font-weight: 700;
-        font-size: clamp(30px, 5.4vw, 40px);
-        line-height: 1.15;
-        letter-spacing: -0.022em;
-    }
-
-    .role {
-        @apply mt-[6px] mb-0 text-[15px];
-        font-family: var(--font-sans);
-        color: var(--color-fg-2);
-    }
-
-    /* -------- Intro -------- */
-    .intro {
-        padding-top: clamp(26px, 4vh, 36px);
-        padding-bottom: 30px;
-    }
-
-    .lede {
-        @apply m-0;
-        font-size: clamp(18px, 2.4vw, 21px);
-        line-height: 1.5;
-        letter-spacing: -0.01em;
-    }
-
-    .intro .lede + p {
-        margin-top: 14px;
-    }
-
-    .dim {
-        color: var(--color-fg-2);
-    }
-
-    .intro p {
-        max-width: 62ch;
-    }
-
-    .industries {
-        @apply mt-[14px] mb-0 flex flex-wrap items-baseline gap-x-[10px] gap-y-[4px] text-[15px];
-    }
-
-    /* -------- Callout -------- */
-    .callout {
-        @apply flex items-start gap-3;
-        background: var(--callout-bg);
-        border: 1px solid var(--callout-border);
-        border-radius: 6px;
-        padding: 15px 16px;
-        margin-top: 16px;
-    }
-
-    .callout + .callout {
-        margin-top: 10px;
-    }
-
-    .callout .ico {
-        @apply shrink-0;
-        font-size: 18px;
-        line-height: 1.55;
-    }
-
-    .callout p {
-        @apply m-0 text-[15px];
-        line-height: 1.6;
-    }
-
-    /* -------- Section -------- */
-    .sec {
-        padding-block: 30px;
-        border-top: 1px solid var(--color-hairline);
-    }
-
-    .sec__h {
-        @apply flex items-center gap-[9px] m-0 mb-4;
-        font-family: var(--font);
-        font-weight: 700;
-        font-size: 21px;
-        letter-spacing: -0.015em;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-weight: 600;
         color: var(--color-fg);
     }
 
-    .sec__h .he {
-        font-size: 19px;
-        line-height: 1;
+    /* The site's mark is a node on the thread. */
+    .brand::before {
+        content: '';
+        width: 0.625rem;
+        height: 0.625rem;
+        border: 2px solid var(--color-thread);
+        border-radius: 50%;
     }
 
-    .sec > p {
-        @apply m-0 mb-[14px];
+    /* Phones: the bar says which section the reader is in, since the section's own label has scrolled away. */
+    .topbar__at {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .sec > p:last-child {
-        @apply mb-0;
-    }
-
-    /* -------- List items (work / writing / experience / oss) -------- */
-    .bare {
-        @apply list-none m-0 p-0;
-    }
-
-    .item {
-        border-radius: 6px;
-        padding: 12px;
-        margin: 2px -12px;
-        transition: background 0.12s ease;
-    }
-
-    .item:hover {
-        background: var(--color-hover);
-    }
-
-    .item__top {
-        @apply flex justify-between items-baseline gap-4;
-    }
-
-    .item__title {
-        @apply m-0 text-[16.5px] font-semibold;
-        font-family: var(--font);
-        letter-spacing: -0.01em;
-        line-height: 1.35;
-    }
-
-    .item__title .co {
-        color: var(--color-fg-2);
-        font-weight: 400;
-    }
-
-    .item__yr {
-        @apply shrink-0 whitespace-nowrap text-[13px];
-        font-family: var(--font-sans);
+    .topbar__at::before {
+        content: '/';
+        margin-right: 1rem;
         color: var(--color-fg-3);
     }
 
-    .ext {
-        @apply inline-block align-[-0.08em] ml-[5px] w-[0.78em] h-[0.78em] shrink-0;
-        color: var(--color-fg-3);
-        opacity: 0.75;
-        transition:
-            opacity 0.12s ease,
-            color 0.12s ease;
+    .nav {
+        display: flex;
+        align-items: center;
+        gap: clamp(0.875rem, 1.9vw, 1.75rem);
+        margin-left: auto;
     }
 
-    a:hover .ext,
-    a:focus-visible .ext {
-        color: inherit;
-        opacity: 1;
+    .nav a {
+        padding-block: 0.5rem;
+        transition: color 150ms ease;
     }
 
-    .item__desc {
-        @apply mt-[6px] mb-0 text-[15px];
-        color: var(--color-fg-2);
-        line-height: 1.6;
-    }
-
-    .item__list {
-        @apply mt-[8px] mb-0 pl-[18px] text-[14.5px] list-disc;
-        color: var(--color-fg-2);
-        line-height: 1.65;
-    }
-
-    .item__list li::marker {
-        color: var(--color-fg-3);
-    }
-
-    /* -------- Tag chips -------- */
-    .chips {
-        @apply flex flex-wrap gap-[6px] mt-[9px];
-    }
-
-    .chips--flush {
-        @apply mt-0;
-    }
-
-    .chip {
-        @apply inline-block text-[12.5px];
-        font-family: var(--font-sans);
-        background: var(--chip-bg);
+    .nav a:hover,
+    .nav a[aria-current] {
         color: var(--color-fg);
-        border-radius: 4px;
-        padding: 2px 9px;
     }
 
-    /* -------- Key/value properties -------- */
-    .kv {
-        @apply grid;
-        grid-template-columns: 140px 1fr;
-        gap: 10px 16px;
+    .nav a[aria-current] {
+        box-shadow: inset 0 -2px var(--color-thread);
     }
 
-    .kv .k {
-        @apply text-[14px];
-        font-family: var(--font-sans);
-        color: var(--color-fg-2);
-    }
-
-    .kv .v {
-        @apply text-[15px];
-    }
-
-    /* -------- Content links (inside main only) -------- */
-    .page main a {
-        border-bottom: 1px solid var(--link-underline);
-        transition: border-color 0.12s ease;
-    }
-
-    .page main a:hover {
-        border-bottom-color: var(--color-fg);
-    }
-
-    /* -------- Theme toggle -------- */
     .theme-toggle {
-        font-family: var(--font-sans);
-        @apply text-[12.5px] inline-flex items-center gap-2;
-        color: var(--color-fg-2);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-left: clamp(0rem, 1.5vw, 1.25rem);
+        padding-block: 0.5rem;
+        transition:
+            color 150ms ease,
+            scale 150ms var(--ease-out);
     }
 
     .theme-toggle:hover {
         color: var(--color-fg);
     }
 
-    .theme-toggle .pill {
-        @apply w-7 h-[15px] rounded-full relative;
-        border: 1px solid var(--color-fg-3);
+    .theme-toggle:active {
+        scale: 0.96;
     }
 
-    .theme-toggle .pill::after {
+    /* Half a disc: lit on the side the theme is on. */
+    .theme-toggle::after {
         content: '';
-        @apply absolute top-[2px] left-[2px] w-[9px] h-[9px] rounded-full;
-        background: var(--color-fg);
-        transition: transform 0.22s ease;
-        transform: translateX(0);
+        width: 0.75rem;
+        height: 0.75rem;
+        border: 1.5px solid currentColor;
+        border-radius: 50%;
+        background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+        transition: rotate 400ms var(--ease-out);
     }
 
-    .theme-toggle[data-theme='dark'] .pill::after {
-        transform: translateX(12px);
+    .theme-toggle[data-theme='dark']::after {
+        rotate: 180deg;
+    }
+
+    /* -------- Thread: the line down the left margin, and the node each section hangs on -------- */
+    .hero__body::before,
+    .sec::before,
+    .hero__body::after,
+    .sec::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+    }
+
+    /* Where it will go. */
+    .hero__body::before,
+    .sec::before {
+        left: 0;
+        width: 1px;
+        background: var(--color-rule);
+    }
+
+    /* Where it has been. */
+    .hero__body::after,
+    .sec::after {
+        left: -1px;
+        width: 2px;
+        background: var(--color-thread);
+        transform-origin: top;
+    }
+
+    .hero__body::before,
+    .hero__body::after {
+        top: var(--node-y);
+    }
+
+    .node {
+        position: absolute;
+        top: var(--node-y);
+        left: 0;
+        z-index: 1;
+        width: 0.75rem;
+        height: 0.75rem;
+        translate: -50% -50%;
+        border: 2px solid var(--color-thread);
+        border-radius: 50%;
+        background: var(--color-bg);
+    }
+
+    /* Reading pulls the thread down the page: it is red as far as the middle of the screen, and each
+       node turns red as it is reached. Without scroll timelines the whole thread is simply red. */
+    @media (prefers-reduced-motion: no-preference) {
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+            .hero__body,
+            .sec {
+                view-timeline: --section block;
+                view-timeline-inset: 55% 45%;
+            }
+
+            .hero__body::after,
+            .sec::after {
+                animation: thread-pull linear both;
+                animation-timeline: --section;
+            }
+
+            /* The first stretch waits for the thread to come down out of the tangle (INTRO in knot.ts). */
+            .hero__body::after {
+                animation:
+                    thread-pull linear both,
+                    thread-arrive 500ms 1.2s both;
+                animation-timeline: --section, auto;
+            }
+
+            /* The last one is only as long as the way to its node, so it fills over that stretch alone. */
+            .sec--end::after {
+                animation-range: cover 0% cover calc(var(--sec-pad) + var(--node-y));
+            }
+
+            /* Timed on the section, not on the node: its label is sticky, and a view timeline of its own
+               would stretch over the whole of that travel. */
+            .sec .node {
+                animation: thread-reach linear both;
+                animation-timeline: --section;
+                animation-range: cover calc(var(--sec-pad) + var(--node-y) - 0.375rem) cover
+                    calc(var(--sec-pad) + var(--node-y) + 0.375rem);
+            }
+        }
+    }
+
+    /* -------- Hero -------- */
+    .hero {
+        position: relative;
+        margin-top: calc(var(--bar) * -1); /* the tangle comes in from behind the top bar */
+    }
+
+    /* Room for the tangle. */
+    .hero__band {
+        height: clamp(15rem, 44svh, 28.75rem);
+    }
+
+    .hero__body {
+        position: relative;
+        padding: 0 0 clamp(3rem, 8vh, 5rem) var(--gut);
+    }
+
+    .hero__who {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.25em;
+        margin-bottom: clamp(1.125rem, 3vh, 1.625rem);
+    }
+
+    .hero__who h1 {
+        color: var(--color-fg);
+    }
+
+    .display {
+        max-width: 14em;
+        font-size: clamp(2.5rem, 1rem + 6.2vw, 6.25rem);
+        font-weight: 500;
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+    }
+
+    /* The thread, drawn twice: straight under the calm words, in a tangle under the messy one. */
+    .display em,
+    .display a,
+    .lede em,
+    .messy {
+        font-style: normal;
+        text-decoration: underline var(--color-thread);
+        text-decoration-thickness: max(0.035em, 1.5px);
+        text-underline-offset: 0.11em;
+        text-decoration-skip-ink: none;
+    }
+
+    .messy {
+        text-decoration-style: wavy;
+    }
+
+    .display a {
+        transition: color 150ms ease;
+    }
+
+    .display a:hover {
+        color: var(--color-thread);
+    }
+
+    .hero__sub {
+        max-width: 54ch;
+        margin-top: clamp(1.5rem, 4vh, 2.25rem);
+        font-size: 1.1875rem;
+        line-height: 1.5;
+        color: var(--color-fg-2);
+        text-wrap: pretty;
+    }
+
+    /* Four facts, one every three lanes. */
+    .facts {
+        position: relative;
+        margin: clamp(2.5rem, 6vh, 3.5rem) 0 0 calc(var(--gut) * -1);
+    }
+
+    .facts dl {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .facts dl > div {
+        padding: 0.875rem 1rem 0 var(--gut);
+    }
+
+    .facts dd {
+        margin-top: 0.25rem;
+    }
+
+    /* -------- Section -------- */
+    .sec {
+        position: relative;
+        display: grid;
+        grid-template-columns: calc(var(--lane) * 3) minmax(0, 1fr);
+        padding-block: var(--sec-pad);
+        scroll-margin-top: calc(var(--bar) - 1px);
+        counter-increment: sec;
+    }
+
+    .sec__label {
+        position: sticky;
+        top: calc(var(--bar) + 1.75rem);
+        align-self: start;
+        padding: 0 1rem 0 var(--gut);
+    }
+
+    .sec__label .mono {
+        display: block;
+    }
+
+    .sec__label .mono::before {
+        content: counter(sec, decimal-leading-zero);
+    }
+
+    .sec__title {
+        margin-top: 0.125rem;
+        font-size: 1.25rem;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+    }
+
+    .sec__body {
+        padding-left: var(--gut);
+    }
+
+    /* The thread stops at the last node. */
+    .sec--end::before,
+    .sec--end::after {
+        bottom: auto;
+        height: calc(var(--sec-pad) + var(--node-y));
+    }
+
+    /* A section's opening statement. */
+    .lede {
+        max-width: 26em;
+        font-size: clamp(1.375rem, 1rem + 1.5vw, 2.125rem);
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+    }
+
+    .prose {
+        max-width: 62ch;
+        text-wrap: pretty;
+    }
+
+    .lede + .prose,
+    .prose + .prose {
+        margin-top: 1.125rem;
+    }
+
+    /* -------- Rows: every list on the page. A hairline between them, columns on lanes. -------- */
+    .rows > * {
+        position: relative;
+        padding-block: 1.5rem;
+    }
+
+    .rows > :last-child {
+        padding-bottom: 0;
+    }
+
+    /* A list that opens its section sits straight under the section's own rule. */
+    .sec__body > .rows:first-child > :first-child {
+        padding-top: 0;
+    }
+
+    .sec__body > .rows:first-child > :first-child > .rule {
+        display: none;
+    }
+
+    .sec__body > * + .rows {
+        margin-top: 2.5rem;
+    }
+
+    /* One line rows: skills, certificates, links. */
+    .rows--tight > * {
+        padding-block: 0.875rem;
+    }
+
+    /* A two lane margin for the date, the number or the name of the thing, then the thing. */
+    .row--split {
+        display: grid;
+        grid-template-columns: calc(var(--lane) * 2) minmax(0, 1fr);
+        align-items: baseline;
+    }
+
+    .row--split > .mono {
+        padding-right: 1rem;
+    }
+
+    .row__title {
+        font-size: 1.375rem;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        text-wrap: balance; /* also keeps a link's arrow from ending up on a line of its own */
+    }
+
+    .row__title .co {
+        color: var(--color-fg-2);
+    }
+
+    /* A title that is a link shows its underline only under the pointer: the arrow already says link. */
+    .row__title a {
+        text-decoration-color: transparent;
+    }
+
+    .row__title a:hover {
+        text-decoration-color: var(--color-thread);
+    }
+
+    .row__desc {
+        max-width: 62ch;
+        margin-top: 0.5rem;
+        color: var(--color-fg-2);
+        text-wrap: pretty;
+    }
+
+    .row__desc b {
+        font-weight: 500;
+        color: var(--color-fg);
+    }
+
+    .row__meta {
+        margin-top: 0.625rem;
+    }
+
+    /* -------- Key / value facts (about) -------- */
+    .kv {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-top: 2.5rem;
+    }
+
+    .kv dd {
+        margin-top: 0.125rem;
+    }
+
+    /* -------- Work -------- */
+    .work {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) calc(var(--lane) * 3);
+        gap: 0 1rem;
+        align-items: center;
+        padding-block: 2.25rem;
+        transition: opacity 200ms ease;
+    }
+
+    .work__title {
+        font-size: clamp(1.75rem, 1rem + 3.2vw, 4rem);
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.035em;
+    }
+
+    /* The whole row is the link: its box stretches over the row, the title carries the name. */
+    .work__title a::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    .work__title a {
+        text-decoration: none;
+        background: linear-gradient(var(--color-thread), var(--color-thread)) no-repeat 0 100% / 0 2px;
+        transition: background-size 450ms var(--ease-out);
+    }
+
+    .work__title .ext {
+        width: 0.42em;
+        height: 0.42em;
+        margin-left: 0.18em;
+        vertical-align: 0.5em;
+    }
+
+    .fig {
+        position: relative;
+        height: 13.5rem;
+        pointer-events: none;
+    }
+
+    .fig img {
+        position: absolute;
+        transition: transform 500ms var(--ease-out);
+    }
+
+    /* Two sticky notes, stuck on the page a little crooked. */
+    .fig--notes img {
+        top: 6%;
+        left: 8%;
+        width: 46%;
+        transform: rotate(-6deg);
+        filter: drop-shadow(0 0.5rem 0.875rem rgb(0 0 0 / 0.14));
+    }
+
+    .fig--notes img + img {
+        top: 14%;
+        left: 44%;
+        transform: rotate(5deg);
+    }
+
+    /* Two phone screens, cut off by the row below. */
+    .fig--phones {
+        overflow: hidden;
+    }
+
+    .fig--phones img {
+        top: 8%;
+        left: 6%;
+        width: 44%;
+        border: 1px solid var(--color-rule);
+        border-radius: 0.875rem;
+    }
+
+    .fig--phones img + img {
+        top: 22%;
+        left: 50%;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .work__title a:hover {
+            background-size: 100% 2px;
+        }
+
+        .work__title a:hover .ext {
+            translate: 0.08em -0.08em;
+        }
+
+        /* The row under the pointer keeps the eye; the others step back. */
+        .rows:has(.work a:hover) .work:not(:has(a:hover)) {
+            opacity: 0.45;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .work:has(a:hover) .fig--notes img {
+                transform: translate(-6%, -3%) rotate(-10deg);
+            }
+
+            .work:has(a:hover) .fig--notes img + img {
+                transform: translate(6%, 2%) rotate(9deg);
+            }
+
+            .work:has(a:hover) .fig--phones img {
+                transform: translateY(-7%);
+            }
+
+            .work:has(a:hover) .fig--phones img + img {
+                transform: translateY(-12%);
+            }
+        }
+    }
+
+    /* -------- Services -------- */
+    .svc summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .svc summary::-webkit-details-marker {
+        display: none;
+    }
+
+    /* A plus beside the title that lies down into a minus when the service is open. */
+    .svc .row__title::after {
+        content: '';
+        display: inline-block;
+        width: 0.6em;
+        height: 0.6em;
+        margin-left: 0.6em;
+        background:
+            linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+            linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+        color: var(--color-fg-3);
+        transition:
+            rotate 300ms var(--ease-out),
+            color 150ms ease;
+    }
+
+    .svc[open] .row__title::after {
+        rotate: 90deg;
+        background-size:
+            0 0,
+            1.5px 100%;
+    }
+
+    .svc summary:hover .row__title::after {
+        color: var(--color-thread);
+    }
+
+    .svc__body {
+        padding: 0.25rem 0 0.5rem calc(var(--lane) * 2);
+    }
+
+    .svc::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+    }
+
+    .svc:not([open])::details-content {
+        block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .svc::details-content {
+            transition:
+                block-size 300ms var(--ease-in-out),
+                content-visibility 300ms,
+                display 300ms;
+            transition-behavior: allow-discrete;
+        }
+    }
+
+    /* Each bullet is a short length of thread. */
+    .ticks {
+        max-width: 62ch;
+        margin-top: 0.875rem;
+    }
+
+    .ticks li {
+        position: relative;
+        padding-left: 1.5rem;
+    }
+
+    .ticks li + li {
+        margin-top: 0.25rem;
+    }
+
+    .ticks li::before {
+        content: '';
+        position: absolute;
+        top: 0.8em;
+        left: 0;
+        width: 0.75rem;
+        height: 1px;
+        background: var(--color-fg-3);
+    }
+
+    .note {
+        position: relative;
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+    }
+
+    /* -------- Contact -------- */
+    .sec--end {
+        min-height: 70svh; /* tall enough for the last node to be reached before the page runs out */
     }
 
     /* -------- Footer -------- */
     .footend {
-        @apply flex justify-between items-center flex-wrap gap-4 text-[13px];
-        font-family: var(--font-sans);
-        color: var(--color-fg-3);
-        border-top: 1px solid var(--color-hairline);
-        padding: 30px 0 90px;
-        margin-top: 8px;
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 2rem;
+        padding-block: 1.75rem 6rem;
     }
 
-    .footend .konami {
-        @apply cursor-help border-b border-dotted;
-        border-bottom-color: var(--color-fg-4);
+    .footend a:hover {
+        color: var(--color-fg);
     }
 
-    /* -------- Blog page -------- */
+    /* -------- Blog page: one long section, so the thread runs down its margin and reading pulls it -------- */
     .blog-section {
-        padding-top: clamp(28px, 4vh, 44px);
-        padding-bottom: 40px;
+        display: block;
+        margin-top: clamp(2rem, 6vh, 4rem);
+        padding: 0 0 0 var(--gut);
+        counter-increment: none;
+    }
+
+    .blog-section::before,
+    .blog-section::after {
+        top: var(--node-y);
+    }
+
+    /* The thread starts at this node, so it is red from the start. */
+    .blog-section .node {
+        animation: none;
     }
 
     .blog-back {
+        position: relative;
         display: inline-block;
-        margin-bottom: clamp(28px, 5vh, 56px);
-        font-family: var(--font-sans);
-        font-size: 13px;
-        letter-spacing: 0.02em;
-        text-transform: none;
-        color: var(--color-fg-2);
-        transition: color 0.2s ease;
+        margin-bottom: clamp(2rem, 6vh, 3.5rem);
+        transition: color 150ms ease;
     }
 
     .blog-back:hover {
         color: var(--color-fg);
     }
 
-    .blog-not-found {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
-        padding-block: clamp(80px, 15vh, 160px);
-    }
-
     .blog-article {
-        max-width: 72ch;
-        font-family: var(--font);
-        font-size: clamp(16px, 1.15vw, 17px);
-        line-height: 1.75;
-        color: var(--color-fg-2);
-        padding-bottom: clamp(80px, 12vh, 140px);
+        max-width: 68ch;
+        padding-bottom: clamp(5rem, 12vh, 8.75rem);
+        font-size: 1.125rem;
+        line-height: 1.7;
+        overflow-wrap: break-word;
     }
 
     .blog-article h1 {
-        font-family: var(--font);
-        font-weight: 700;
-        font-size: clamp(30px, 4vw, 46px);
-        line-height: 1.1;
-        letter-spacing: -0.025em;
-        color: var(--color-fg);
-        margin: 0 0 0.6em;
+        margin-bottom: 0.6em;
+        font-size: clamp(2.125rem, 1rem + 4vw, 3.75rem);
+        font-weight: 500;
+        line-height: 1.02;
+        letter-spacing: -0.035em;
         text-wrap: balance;
     }
 
     .blog-article h2 {
-        font-family: var(--font);
-        font-weight: 700;
-        font-size: clamp(21px, 2.2vw, 30px);
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-        color: var(--color-fg);
         margin: 2.2em 0 0.5em;
+        font-size: clamp(1.5rem, 1rem + 1.4vw, 2rem);
+        font-weight: 500;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
     }
 
     .blog-article h3 {
-        font-family: var(--font);
-        font-weight: 600;
-        font-size: clamp(18px, 1.5vw, 22px);
-        line-height: 1.25;
-        letter-spacing: -0.01em;
-        color: var(--color-fg);
         margin: 2em 0 0.4em;
+        font-size: 1.3125rem;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
     }
 
     .blog-article p {
-        margin: 0 0 1.4em;
-    }
-
-    .blog-article em {
-        font-style: italic;
-        color: var(--color-fg-2);
+        margin-bottom: 1.4em;
+        text-wrap: pretty;
     }
 
     .blog-article strong {
         font-weight: 600;
-        color: var(--color-fg);
     }
 
     .blog-article a {
-        color: var(--color-fg);
-        border-bottom: 1px solid var(--link-underline);
-        transition: border-color 0.2s;
+        text-decoration: underline;
+        text-decoration-color: var(--color-fg-3);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+        transition: text-decoration-color 150ms ease;
     }
 
     .blog-article a:hover {
-        border-bottom-color: var(--color-fg);
+        text-decoration-color: var(--color-thread);
     }
 
     .blog-article code {
+        padding: 0.18em 0.4em;
+        border-radius: 2px;
+        background: color-mix(in oklab, var(--color-fg) 7%, transparent);
         font-family: var(--font-mono);
-        font-size: 0.855em;
-        background: var(--chip-bg);
-        padding: 0.18em 0.45em;
-        border-radius: 4px;
-        color: var(--color-fg);
+        font-size: 0.85em;
     }
 
     .blog-article pre {
-        background: #1c1917;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        overflow-x: auto;
         margin: 1.8em 0;
-        border-radius: 6px;
+        overflow-x: auto;
+        border-radius: 2px;
+        background: #1c1917;
     }
 
     .blog-article pre code {
         display: block;
         padding: 1.2rem 1.4rem;
+        border-radius: 0;
         background: none;
-        font-family: var(--font-mono);
-        font-size: 0.845em;
+        font-size: 0.8em;
         line-height: 1.65;
         color: #c9c0b0;
-        border-radius: 0;
-        overflow-x: auto;
     }
 
     .blog-article blockquote {
-        border-left: 3px solid var(--color-hairline);
-        padding-left: 1.4em;
         margin: 1.6em 0;
+        padding-left: 1.4em;
+        border-left: 2px solid var(--color-thread);
         color: var(--color-fg-2);
     }
 
@@ -567,27 +984,110 @@ body {
 
     .blog-article ul,
     .blog-article ol {
+        margin-bottom: 1.4em;
         padding-left: 1.4em;
-        margin: 0 0 1.4em;
+    }
+
+    .blog-article ul {
+        list-style: disc;
+    }
+
+    .blog-article ol {
+        list-style: decimal;
     }
 
     .blog-article li {
         margin-bottom: 0.45em;
     }
 
+    .blog-article li::marker {
+        color: var(--color-fg-3);
+    }
+
     .blog-article hr {
-        border: none;
-        border-top: 1px solid var(--color-hairline);
         margin: 2.4em 0;
+        border: none;
+        border-top: 1px solid var(--color-rule);
     }
 
     .blog-article img {
         max-width: 100%;
         margin-block: 1.6em;
-        border-radius: 6px;
+        border-radius: 2px;
     }
 
-    /* -------- Chat markdown -------- */
+    .blog-article table {
+        display: block;
+        margin-bottom: 1.4em;
+        overflow-x: auto;
+        font-size: 0.9em;
+    }
+
+    .blog-article :is(th, td) {
+        padding: 0.5em 0.9em 0.5em 0;
+        border-bottom: 1px solid var(--color-rule);
+        text-align: start;
+    }
+
+    /* -------- 404 -------- */
+    .lost {
+        position: relative;
+        display: grid;
+        align-items: end;
+        min-height: 100svh;
+        margin-top: calc(var(--bar) * -1);
+        padding-bottom: clamp(3rem, 10vh, 6rem);
+    }
+
+    /* A grid item with auto margins shrinks to its content, which for a size container is nothing. */
+    .lost > .wrap {
+        width: 100%;
+    }
+
+    .lost__body {
+        position: relative;
+        padding-left: var(--gut);
+    }
+
+    /* Nothing came out of this one: its node stays grey. */
+    .lost .node {
+        border-color: var(--color-fg-3);
+    }
+
+    .lost__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 2rem;
+        margin-top: 2rem;
+    }
+
+    /* -------- Chat -------- */
+    .chat-fab {
+        position: fixed;
+        right: clamp(1rem, 2.5vw, 1.5rem);
+        bottom: clamp(1rem, 2.5vw, 1.5rem);
+        z-index: 50;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.75rem 1rem;
+        border-radius: 2px;
+        background: var(--color-fg);
+        color: var(--color-bg);
+        transition: scale 150ms var(--ease-out);
+    }
+
+    .chat-fab:active {
+        scale: 0.97;
+    }
+
+    .chat-fab::before {
+        content: '';
+        width: 0.625rem;
+        height: 0.625rem;
+        border: 2px solid var(--color-thread);
+        border-radius: 50%;
+    }
+
     .chat-md p {
         margin: 0 0 0.6em;
     }
@@ -602,6 +1102,14 @@ body {
         margin: 0 0 0.6em;
     }
 
+    .chat-md ul {
+        list-style: disc;
+    }
+
+    .chat-md ol {
+        list-style: decimal;
+    }
+
     .chat-md li {
         margin-bottom: 0.25em;
     }
@@ -613,15 +1121,145 @@ body {
     .chat-md code {
         font-family: var(--font-mono);
         font-size: 0.85em;
-        background: var(--chip-bg);
+        background: color-mix(in oklab, var(--color-fg) 7%, transparent);
         padding: 0.1em 0.35em;
-        border-radius: 4px;
+        border-radius: 2px;
+    }
+
+    /* -------- Phones and narrow tablets: one column, the thread still down the left -------- */
+    @media (max-width: 899px) {
+        .nav a:not(.nav__keep) {
+            display: none;
+        }
+
+        .facts dl,
+        .kv {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .facts dl > div:nth-child(n + 3) {
+            padding-top: 1.25rem;
+        }
+
+        .sec {
+            display: block;
+        }
+
+        .sec__label {
+            position: relative;
+            top: auto;
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            margin-bottom: 1.75rem;
+            padding-right: 0;
+        }
+
+        /* As tall as the number beside it, so the node sits on the middle of both. */
+        .sec__title {
+            margin-top: 0;
+            line-height: 1.2rem;
+        }
+
+        .row--split {
+            grid-template-columns: 1fr;
+            gap: 0.25rem;
+        }
+
+        .svc__body {
+            padding-left: 0;
+        }
+
+        .work {
+            grid-template-columns: 1fr;
+        }
+
+        /* As wide as its three lanes are on a desktop, so the pictures keep their size. */
+        .fig {
+            order: -1;
+            max-width: 20.25rem;
+            margin-bottom: 1.25rem;
+        }
+    }
+
+    @media (max-width: 599px) {
+        .facts dl {
+            grid-template-columns: 1fr;
+        }
+
+        .facts dl > div:nth-child(n + 2) {
+            padding-top: 1rem;
+        }
+    }
+
+    @media (min-width: 900px) {
+        .topbar__at {
+            display: none;
+        }
     }
 }
 
 /* ============================================================
    Animations & media queries
    ============================================================ */
+@keyframes thread-pull {
+    from {
+        scale: 1 0;
+    }
+}
+
+@keyframes thread-arrive {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes thread-reach {
+    from {
+        border-color: var(--color-fg-3);
+    }
+}
+
+/* The top bar draws its edge once there is something scrolling under it. */
+@keyframes bar-edge {
+    to {
+        border-bottom-color: var(--color-rule);
+    }
+}
+
+@supports (animation-timeline: scroll()) {
+    .topbar {
+        animation: bar-edge linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 5rem;
+    }
+}
+
+/* Switching theme: the new one opens out from the toggle. */
+@keyframes theme-open {
+    from {
+        clip-path: circle(0 at var(--theme-x) var(--theme-y));
+    }
+    to {
+        clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
+    }
+}
+
+/* Clicks pass through while it plays, so a second press of the toggle is not swallowed. */
+html.theming::view-transition {
+    pointer-events: none;
+}
+
+html.theming::view-transition-old(root),
+html.theming::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theming::view-transition-new(root) {
+    animation: theme-open 500ms var(--ease-in-out);
+}
+
 @keyframes chatDotPulse {
     0%,
     100% {
@@ -631,22 +1269,6 @@ body {
     50% {
         transform: scale(1);
         opacity: 1;
-    }
-}
-
-@media (max-width: 560px) {
-    .kv {
-        grid-template-columns: 1fr;
-        gap: 2px 0;
-    }
-
-    .kv .k {
-        margin-top: 10px;
-    }
-
-    .item__top {
-        flex-direction: column;
-        gap: 2px;
     }
 }
 

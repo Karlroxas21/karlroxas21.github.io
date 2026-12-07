@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 
 export function ScrollToHash() {
-    const { hash } = useLocation();
+    const { hash, key } = useLocation();
 
+    // `key` changes on every navigation, so clicking the same section link twice scrolls twice.
     useEffect(() => {
         if (hash) {
             const element = document.getElementById(hash.replace('#', ''));
@@ -11,7 +12,7 @@ export function ScrollToHash() {
                 element.scrollIntoView({ behavior: 'smooth' });
             }
         }
-    }, [hash]);
+    }, [hash, key]);
 
     return null;
 }

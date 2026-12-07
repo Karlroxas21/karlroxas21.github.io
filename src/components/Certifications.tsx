@@ -1,21 +1,20 @@
-import SectionHead from './SectionHead';
 import { CERTIFICATIONS } from './data';
+import Section from './Section';
+import { Rule } from '../features/thread';
 
 const Certifications = () => {
     return (
-        <section className="sec" id="certifications">
-            <SectionHead icon="🏅" title="Certifications" />
-            <ul className="bare">
+        <Section id="certifications" title="Certifications">
+            <ul className="rows rows--tight">
                 {CERTIFICATIONS.map(c => (
-                    <li className="item" key={c.name}>
-                        <div className="item__top">
-                            <h3 className="item__title">{c.name}</h3>
-                            <span className="item__yr num">{c.date}</span>
-                        </div>
+                    <li className="row--split" key={c.name}>
+                        <Rule />
+                        <span className="mono num">{c.date}</span>
+                        <p>{c.name}</p>
                     </li>
                 ))}
             </ul>
-        </section>
+        </Section>
     );
 };
 

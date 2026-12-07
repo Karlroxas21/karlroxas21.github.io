@@ -5,6 +5,8 @@ export type Profile = {
     role: string;
     location: string;
     timezone: string;
+    /** IANA name of that zone, for the live clock. */
+    tz: string;
     status: string;
     initials: string;
     tagline: ReactNode;
@@ -37,6 +39,8 @@ export type Project = {
     tags: string[];
     year: string;
     link: string;
+    /** Two pictures of the thing, and how to lay them out beside its row. */
+    figure?: { kind: 'notes' | 'phones'; src: [string, string] };
 };
 
 export type Post = {
