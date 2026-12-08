@@ -66,7 +66,7 @@ export const PROJECTS: Project[] = [
         desc: 'A minimal, native sticky notes app for Mac, Windows and Linux. Paper warm colors that are easy on the eyes, a quiet WYSIWYG editor, and a wall that finally feels like yours.',
         tags: ['Desktop', 'Cross platform', 'TypeScript', 'WYSIWYG'],
         year: "'26",
-        link: '/postwall',
+        link: 'https://postwall.net',
         figure: { kind: 'notes', src: ['/postwall/note-pinned.webp', '/postwall/note-groceries.webp'] },
     },
     {
