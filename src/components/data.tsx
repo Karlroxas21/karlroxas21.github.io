@@ -153,8 +153,9 @@ export const EXPERIENCE: Experience[] = [
 
 export const NOW_ITEMS: Now[] = [
     { k: 'building', v: 'PostWall', note: 'Native sticky notes for Mac, Windows and Linux.' },
-    { k: 'learning', v: '.NET 10 and Azure', note: 'Hexagonal Architecture, EF Core, Service Bus.' },
-    { k: 'learning', v: 'How to socialize', note: 'I know I sit and isolate a lot. I have no excuse.' },
+    { k: 'learning', v: 'Deep Learning', note: 'The Deep Learning Specialization by Andrew Ng.' },
+    { k: 'learning', v: 'System Design', note: 'Scalability, reliability and trade-offs.' },
+    { k: 'reading', v: 'Designing Data-Intensive Applications', note: 'By Martin Kleppmann.' },
 ];
 
 export const REPOS: Repository[] = [
@@ -208,12 +209,36 @@ export const PUBLICATIONS: Publication[] = [
 ];
 
 export const CERTIFICATIONS: Certification[] = [
-    { name: 'AI for Research and Insights', date: 'Jun 2026' },
-    { name: 'AI for Brainstorming and Planning', date: 'Jun 2026' },
-    { name: 'AI Fundamentals', date: 'Jun 2026' },
-    { name: 'Foundational C# with Microsoft', date: 'Apr 2026' },
-    { name: 'AWS Cloud Practitioner Essentials', date: 'Mar 2026' },
-    { name: 'freeCodeCamp Backend Development and APIs', date: 'Mar 2024' },
+    {
+        name: 'AI for Research and Insights',
+        date: 'Jun 2026',
+        href: 'https://www.coursera.org/account/accomplishments/verify/1YK6JVVKXWOX',
+    },
+    {
+        name: 'AI for Brainstorming and Planning',
+        date: 'Jun 2026',
+        href: 'https://www.coursera.org/account/accomplishments/verify/45MKNI0URQM9',
+    },
+    {
+        name: 'AI Fundamentals',
+        date: 'Jun 2026',
+        href: 'https://www.coursera.org/account/accomplishments/verify/9JJHLMI795VY',
+    },
+    {
+        name: 'Foundational C# with Microsoft',
+        date: 'Apr 2026',
+        href: 'https://www.freecodecamp.org/certification/fcc28b946f6-a530-4de7-8823-102f7eed7fc8/foundational-c-sharp-with-microsoft',
+    },
+    {
+        name: 'AWS Cloud Practitioner Essentials',
+        date: 'Mar 2026',
+        href: '/images/aws-cloud-practitioner-essentials.png',
+    },
+    {
+        name: 'freeCodeCamp Backend Development and APIs',
+        date: 'Mar 2024',
+        href: 'https://www.freecodecamp.org/certification/fcc28b946f6-a530-4de7-8823-102f7eed7fc8/back-end-development-and-apis',
+    },
 ];
 
 export const SERVICES: Service[] = [

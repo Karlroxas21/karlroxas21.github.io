@@ -98,6 +98,7 @@ export type Publication = {
 export type Certification = {
     name: string;
     date: string;
+    href?: string;
 };
 
 export type Service = {
